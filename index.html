@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo Práctica Profesional</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Se abordan los contenidos de la Unidad 1 del manual: organización documental, tipos de documentos, sistemas de archivo, herramientas digitales y bases de datos</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Se analizan críticamente la organización documental, el uso de herramientas digitales y la gestión de información como base para la transparencia y el control administrativo</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Se aplican situaciones prácticas vinculadas a organización documental, uso de herramientas digitales, informes y bases de datos en la gestión administrativa</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Se ejercita la aplicación operativa de organización documental, archivo, bases de datos, informes y uso de herramientas digitales en la gestión administrativa</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Organización documental',
+                    title: 'Importancia administrativa',
+                    instruction: 'Explicá por qué el orden documental es la base de una administración eficaz.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiza')) c++;
+                        if (v.includes('acces')) c++;
+                        if (v.includes('segurid')) c++;
+                        if (v.includes('gestion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en resolución de conflictos y control económico.',
+                    explanation: 'El orden documental garantiza organización, acceso rápido a la información y seguridad en la gestión administrativa.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Documentos clave',
+                    title: 'Función de cada tipo',
+                    instruction: 'Describí la función de las actas de asamblea dentro de la administración.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('registr')) c++;
+                        if (v.includes('decision')) c++;
+                        if (v.includes('respald')) c++;
+                        if (v.includes('document')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en cómo se documentan acuerdos.',
+                    explanation: 'Las actas son el registro formal de decisiones y constituyen respaldo documental ante cualquier verificación.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Documentación esencial',
+                    title: 'Identificación correcta',
+                    instruction: 'Seleccioná documentos clave en la administración de consorcios.',
+                    items: [
+                        { text: 'Conversaciones informales', correct: false },
+                        { text: 'Balances financieros', correct: true },
+                        { text: 'Reglamento de copropiedad', correct: true },
+                        { text: 'Actas de asamblea', correct: true }
+                    ],
+                    tutor: 'Identificá documentos con valor formal y legal.',
+                    explanation: 'La administración requiere reglamento, actas y balances como respaldo formal y control documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Sistemas de archivo',
+                    title: 'Diferencia entre físico y digital',
+                    instruction: 'Explicá la diferencia entre archivo físico y archivo digital.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('clasificacion')) c++;
+                        if (v.includes('nub')) c++;
+                        if (v.includes('respald')) c++;
+                        if (v.includes('remot')) c++;
+                        if (v.includes('fisic')) c++;
+                        if (v.includes('digital')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en acceso remoto y etiquetado.',
+                    explanation: 'El archivo físico utiliza clasificación en carpetas, mientras el digital permite almacenamiento en la nube con respaldo y acceso remoto.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Conservación documental',
+                    title: 'Buenas prácticas',
+                    instruction: 'Completá la frase.<br><br>Los documentos legales deben conservarse por un período mínimo y contar con ______ digital para mayor ______.',
+                    blanks: ['respaldo', 'seguridad'],
+                    tutor: 'Recordá escaneo y almacenamiento en la nube.',
+                    explanation: 'La conservación exige respaldo digital que garantice seguridad y protección de la información.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Herramientas digitales',
+                    title: 'Optimización del trabajo',
+                    instruction: 'Explicá cómo el uso de software de administración mejora la gestión documental.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('automat')) c++;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('eficienci')) c++;
+                        if (v.includes('centraliz')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en reducción de errores.',
+                    explanation: 'El software permite automatización, organización centralizada y mayor eficiencia en la gestión administrativa.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Base de datos',
+                    title: 'Información necesaria',
+                    instruction: 'Seleccioná datos que deben incluirse en la base de copropietarios.',
+                    items: [
+                        { text: 'Opiniones personales', correct: false },
+                        { text: 'Estado de pagos', correct: true },
+                        { text: 'Nombre completo', correct: true },
+                        { text: 'Número de unidad', correct: true }
+                    ],
+                    tutor: 'Identificá datos útiles para gestión y control.',
+                    explanation: 'Una base actualizada incluye nombre, unidad y estado de pagos para facilitar control y comunicación.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Informes mensuales',
+                    title: 'Transparencia económica',
+                    instruction: 'Explicá la finalidad de elaborar informes mensuales.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('transparenci')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('planific')) c++;
+                        if (v.includes('financier')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en movimientos económicos.',
+                    explanation: 'Los informes mensuales brindan transparencia, permiten control financiero y facilitan la planificación futura.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Resguardo documental',
+                    title: 'Identificación correcta',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'Las actas no requieren archivo.', color: 'red' },
+                        { text: 'Los documentos escaneados deben tener nombre claro y fecha.', color: 'green' },
+                        { text: 'El almacenamiento digital permite acceso remoto.', color: 'green' },
+                        { text: 'No es necesario respaldar documentos en la nube.', color: 'red' }
+                    ],
+                    tutor: 'Relacioná respaldo digital con seguridad y acceso.',
+                    explanation: 'El resguardo documental exige respaldo digital, nombres claros y acceso seguro para garantizar control y organización.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Gestión integral',
+                    title: 'Relación entre orden y eficiencia',
+                    instruction: 'Explicá cómo la gestión documental organizada impacta en la eficiencia del administrador.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('eficienci')) c++;
+                        if (v.includes('confianz')) c++;
+                        if (v.includes('respuest')) c++;
+                        if (v.includes('rapid')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en rapidez de respuesta y control.',
+                    explanation: 'Una gestión organizada mejora eficiencia, fortalece confianza y permite respuestas rápidas ante consultas o conflictos.'
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Desorganización documental',
+                    title: 'Consecuencias administrativas',
+                    instruction: 'Analizá qué consecuencias puede generar la falta de orden en la documentación del consorcio.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('desorganiz')) c++;
+                        if (v.includes('riesg')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('error')) c++;
+                        if (v.includes('conflict')) c++;
+                        if (v.includes('responsabil')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en conflictos y auditorías.',
+                    explanation: 'La desorganización aumenta el riesgo de errores, dificulta el control y puede generar conflictos o responsabilidades.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Actas incompletas',
+                    title: 'Impacto jurídico',
+                    instruction: 'Explicá por qué un acta mal redactada puede afectar la validez de una decisión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('registr')) c++;
+                        if (v.includes('respald')) c++;
+                        if (v.includes('validez')) c++;
+                        if (v.includes('document')) c++;
+                        if (v.includes('cuestionamient')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en prueba documental.',
+                    explanation: 'Sin registro claro no hay respaldo suficiente, lo que puede afectar la validez y generar cuestionamientos.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Fallas en archivo digital',
+                    title: 'Errores frecuentes',
+                    instruction: 'Identificá prácticas que ponen en riesgo la gestión documental digital.',
+                    items: [
+                        { text: 'Guardar información en nube segura', correct: false },
+                        { text: 'Nombrar archivos sin fecha', correct: true },
+                        { text: 'No actualizar bases de datos', correct: true },
+                        { text: 'No realizar copias de respaldo', correct: true }
+                    ],
+                    tutor: 'Pensá en seguridad y organización.',
+                    explanation: 'La falta de respaldo, mala identificación y desactualización generan riesgo y pérdida de control documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Uso ineficiente de software',
+                    title: 'Impacto en la gestión',
+                    instruction: 'Analizá qué sucede cuando se dispone de software administrativo pero no se utiliza correctamente.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('herramient')) c++;
+                        if (v.includes('eficienci')) c++;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('reduc')) c++;
+                        if (v.includes('desaprovech')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en automatización desaprovechada.',
+                    explanation: 'El uso inadecuado reduce eficiencia y desaprovecha herramientas diseñadas para mejorar organización y control.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Transparencia informativa',
+                    title: 'Elementos clave',
+                    instruction: 'Completá la frase.<br><br>La correcta elaboración de informes fortalece la ______ institucional y mejora el ______ financiero.',
+                    blanks: ['confianza', 'control'],
+                    tutor: 'Pensá en relación entre información y supervisión.',
+                    explanation: 'Los informes periódicos generan confianza y permiten un mejor control financiero.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Base de datos desactualizada',
+                    title: 'Riesgos operativos',
+                    instruction: 'Explicá qué problemas puede generar una base de copropietarios sin actualización periódica.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('informacion')) c++;
+                        if (v.includes('comunicacion')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('cobr')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('incorrect')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en notificaciones y cobros.',
+                    explanation: 'Información incorrecta afecta comunicación, gestión de cobros y control administrativo.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Buenas prácticas digitales',
+                    title: 'Prevención de errores',
+                    instruction: 'Seleccioná prácticas que mejoran la seguridad y organización documental.',
+                    items: [
+                        { text: 'Realizar respaldo en la nube', correct: true },
+                        { text: 'Clasificar archivos por categorías', correct: true },
+                        { text: 'Escanear documentos relevantes', correct: true },
+                        { text: 'Compartir contraseñas libremente', correct: false }
+                    ],
+                    tutor: 'Identificá medidas de seguridad y organización.',
+                    explanation: 'El escaneo, la clasificación y el respaldo digital fortalecen seguridad y organización documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Información fragmentada',
+                    title: 'Impacto en decisiones',
+                    instruction: 'Analizá cómo la falta de información centralizada puede afectar la toma de decisiones.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('centraliz')) c++;
+                        if (v.includes('decision')) c++;
+                        if (v.includes('eficienci')) c++;
+                        if (v.includes('reduc')) c++;
+                        if (v.includes('dificult')) c++;
+                        if (v.includes('complet')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en acceso rápido a datos.',
+                    explanation: 'La falta de centralización reduce eficiencia y dificulta decisiones basadas en información completa.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Gestión documental crítica',
+                    title: 'Identificación correcta',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La organización documental mejora la transparencia.', color: 'green' },
+                        { text: 'La digitalización facilita acceso remoto a la información.', color: 'green' },
+                        { text: 'No es necesario conservar documentación histórica.', color: 'red' },
+                        { text: 'Las bases de datos no requieren actualización.', color: 'red' }
+                    ],
+                    tutor: 'Relacioná organización con control y transparencia.',
+                    explanation: 'La digitalización y organización fortalecen transparencia, acceso y control de la información.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Gestión integral',
+                    title: 'Relación entre orden y confianza',
+                    instruction: 'Explicá cómo una administración documental eficiente influye en la confianza de los copropietarios.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('transparenci')) c++;
+                        if (v.includes('confianz')) c++;
+                        if (v.includes('acces')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('gestion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en claridad y disponibilidad de información.',
+                    explanation: 'La organización y transparencia generan confianza al facilitar acceso claro y control sobre la gestión.'
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Pérdida de documentación',
+                    title: 'Falta de respaldo',
+                    instruction: 'Se extravían documentos físicos importantes y no existen copias digitales. Analizá qué falló en la gestión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('respald')) c++;
+                        if (v.includes('segurid')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('digital')) c++;
+                        if (v.includes('afect')) c++;
+                        if (v.includes('continu')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en digitalización preventiva.',
+                    explanation: 'Falló la seguridad documental por ausencia de respaldo digital, afectando control y continuidad administrativa.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Gestión de archivos digitales',
+                    title: 'Identificación correcta',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'Los archivos deben identificarse con nombre claro y fecha.', color: 'green' },
+                        { text: 'Es recomendable almacenar documentos sin clasificación.', color: 'red' },
+                        { text: 'Las copias digitales no tienen valor administrativo.', color: 'red' },
+                        { text: 'El respaldo en la nube mejora la seguridad.', color: 'green' }
+                    ],
+                    tutor: 'Relacioná identificación con organización y seguridad.',
+                    explanation: 'La correcta identificación y respaldo digital fortalecen organización, seguridad y control documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Base de datos desactualizada',
+                    title: 'Problemas operativos',
+                    instruction: 'Un propietario no recibe notificaciones porque su correo no está actualizado. Analizá la falla administrativa.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('actualiz')) c++;
+                        if (v.includes('comunicacion')) c++;
+                        if (v.includes('gestion')) c++;
+                        if (v.includes('falt')) c++;
+                        if (v.includes('error')) c++;
+                        if (v.includes('sistem')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en mantenimiento periódico de información.',
+                    explanation: 'La falta de actualización afecta comunicación y gestión, generando errores en el sistema informativo.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Elaboración de informes',
+                    title: 'Contenido adecuado',
+                    instruction: 'Seleccioná elementos que deben incluirse en un informe mensual.',
+                    items: [
+                        { text: 'Opiniones personales sin respaldo', correct: false },
+                        { text: 'Detalle de egresos', correct: true },
+                        { text: 'Detalle de ingresos', correct: true },
+                        { text: 'Resumen financiero', correct: true }
+                    ],
+                    tutor: 'Pensá en claridad y transparencia económica.',
+                    explanation: 'Un informe completo incluye ingresos, egresos y resumen financiero que garantizan transparencia y control.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Archivo físico desorganizado',
+                    title: 'Impacto institucional',
+                    instruction: 'En una auditoría no se encuentran actas firmadas. Analizá el impacto de esta situación.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('registr')) c++;
+                        if (v.includes('respald')) c++;
+                        if (v.includes('validez')) c++;
+                        if (v.includes('falt')) c++;
+                        if (v.includes('compromet')) c++;
+                        if (v.includes('control')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en prueba documental.',
+                    explanation: 'La falta de registro y respaldo documental compromete validez de decisiones y control institucional.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Uso de software administrativo',
+                    title: 'Buenas prácticas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'El software permite automatizar tareas repetitivas.', color: 'green' },
+                        { text: 'La digitalización mejora la eficiencia.', color: 'green' },
+                        { text: 'El uso de tecnología elimina la necesidad de control.', color: 'red' },
+                        { text: 'No es necesario capacitarse para utilizar herramientas digitales.', color: 'red' }
+                    ],
+                    tutor: 'Relacioná herramienta digital con eficiencia y control.',
+                    explanation: 'La automatización y digitalización mejoran eficiencia sin reemplazar control ni responsabilidad.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Información fragmentada',
+                    title: 'Decisiones incorrectas',
+                    instruction: 'El administrador toma decisiones sin consultar balances actualizados. Analizá la consecuencia.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('informacion')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('planific')) c++;
+                        if (v.includes('actualiz')) c++;
+                        if (v.includes('pierd')) c++;
+                        if (v.includes('deficient')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en datos incompletos.',
+                    explanation: 'Sin información actualizada se pierde control y planificación, generando decisiones deficientes.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Seguridad documental',
+                    title: 'Medidas preventivas',
+                    instruction: 'Seleccioná acciones que fortalecen la seguridad documental.',
+                    items: [
+                        { text: 'Compartir archivos sin control', correct: false },
+                        { text: 'Realizar copias periódicas', correct: true },
+                        { text: 'Utilizar almacenamiento seguro', correct: true },
+                        { text: 'Clasificar documentos por categorías', correct: true }
+                    ],
+                    tutor: 'Identificá medidas que protejan información.',
+                    explanation: 'Las copias, almacenamiento seguro y clasificación adecuada garantizan seguridad y organización documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Falta de informes periódicos',
+                    title: 'Pérdida de confianza',
+                    instruction: 'Analizá cómo afecta la ausencia de informes financieros a la relación con los propietarios.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('transparenci')) c++;
+                        if (v.includes('confianz')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('falt')) c++;
+                        if (v.includes('debilit')) c++;
+                        if (v.includes('dificult')) c++;
+                        if (v.includes('gestion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en claridad informativa.',
+                    explanation: 'La falta de transparencia debilita confianza y dificulta control sobre la gestión económica.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Evaluación integral documental',
+                    title: 'Identificación correcta',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'La organización documental facilita auditorías.', color: 'green' },
+                        { text: 'La actualización de datos mejora comunicación.', color: 'green' },
+                        { text: 'No es necesario conservar documentación histórica.', color: 'red' },
+                        { text: 'El archivo digital elimina la necesidad de orden.', color: 'red' }
+                    ],
+                    tutor: 'Relacioná organización con transparencia y control.',
+                    explanation: 'La organización documental y actualización de datos fortalecen transparencia, control y comunicación eficiente.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Organización inicial',
+                    title: 'Estructura documental básica',
+                    instruction: 'Seleccioná acciones necesarias para organizar correctamente la documentación administrativa.',
+                    items: [
+                        { text: 'Crear carpetas digitales estructuradas', correct: true },
+                        { text: 'Etiquetar archivos con fecha y tema', correct: true },
+                        { text: 'Clasificar documentos por categorías', correct: true },
+                        { text: 'Guardar documentos sin orden definido', correct: false }
+                    ],
+                    tutor: 'Pensá en orden, clasificación y acceso.',
+                    explanation: 'La clasificación, el etiquetado y la estructura digital garantizan organización, acceso y control documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Actualización de base de datos',
+                    title: 'Procedimiento periódico',
+                    instruction: 'Explicá cómo debería ser organizarse la actualización de la base de copropietarios.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('actualiz')) c++;
+                        if (v.includes('informacion')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('periodic')) c++;
+                        if (v.includes('verific')) c++;
+                        if (v.includes('comunicacion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en frecuencia y verificación de datos.',
+                    explanation: 'La actualización debe ser periódica, verificando información para asegurar control y comunicación eficiente.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Informe mensual',
+                    title: 'Contenido mínimo',
+                    instruction: 'Completá la frase.<br><br>Un informe mensual debe incluir detalle de ______, detalle de ______ y un resumen financiero claro.',
+                    blanks: ['ingresos', 'egresos'],
+                    tutor: 'Recordá movimientos económicos.',
+                    explanation: 'El informe incluye ingresos y egresos para garantizar transparencia y control financiero.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Digitalización documental',
+                    title: 'Buenas prácticas',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'El almacenamiento en la nube mejora acceso remoto.', color: 'green' },
+                        { text: 'No es necesario conservar copias digitales.', color: 'red' },
+                        { text: 'Los documentos relevantes deben escanearse y respaldarse.', color: 'green' },
+                        { text: 'El archivo digital elimina la necesidad de clasificación.', color: 'red' }
+                    ],
+                    tutor: 'Relacioná respaldo con seguridad y acceso.',
+                    explanation: 'La digitalización con respaldo en la nube fortalece seguridad, acceso y organización documental.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Control documental',
+                    title: 'Procedimiento ante auditoría',
+                    instruction: 'Explicá cómo debe prepararse la documentación ante una revisión o auditoría interna.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('organiz')) c++;
+                        if (v.includes('respald')) c++;
+                        if (v.includes('transparenci')) c++;
+                        if (v.includes('digital')) c++;
+                        if (v.includes('disponibl')) c++;
+                        if (v.includes('control')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en disponibilidad inmediata de información.',
+                    explanation: 'Debe estar organizada, respaldada digitalmente y disponible para demostrar transparencia y control.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Seguridad de la información',
+                    title: 'Medidas prácticas',
+                    instruction: 'Seleccioná medidas que protejan la información administrativa.',
+                    items: [
+                        { text: 'Limitar permisos según función', correct: true },
+                        { text: 'Realizar copias de seguridad periódicas', correct: true },
+                        { text: 'Establecer contraseñas seguras', correct: true },
+                        { text: 'Compartir accesos sin restricción', correct: false }
+                    ],
+                    tutor: 'Pensá en prevención y control.',
+                    explanation: 'Las copias, contraseñas seguras y limitación de permisos fortalecen seguridad y control de la información.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Centralización de información',
+                    title: 'Mejora en la gestión',
+                    instruction: 'Explicá por qué centralizar la información mejora la eficiencia administrativa.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('centraliz')) c++;
+                        if (v.includes('acces')) c++;
+                        if (v.includes('eficienci')) c++;
+                        if (v.includes('rapid')) c++;
+                        if (v.includes('evit')) c++;
+                        if (v.includes('duplic')) c++;
+                        if (v.includes('gestion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en reducción de duplicaciones.',
+                    explanation: 'La centralización facilita acceso rápido, evita duplicaciones y mejora eficiencia en la gestión.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Conservación documental',
+                    title: 'Identificación correcta',
+                    instruction: 'Marca afirmaciones correctas',
+                    items: [
+                        { text: 'El respaldo digital protege ante pérdidas físicas.', color: 'green' },
+                        { text: 'La organización no influye en la eficiencia.', color: 'red' },
+                        { text: 'Los documentos legales deben conservarse adecuadamente.', color: 'green' },
+                        { text: 'No es necesario mantener actas antiguas.', color: 'red' }
+                    ],
+                    tutor: 'Relacioná conservación con seguridad y control.',
+                    explanation: 'La conservación y respaldo digital garantizan seguridad, organización y control administrativo.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Plan de mejora documental',
+                    title: 'Implementación práctica',
+                    instruction: 'Describí un plan breve para mejorar la gestión documental existente.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('clasific')) c++;
+                        if (v.includes('digitaliz')) c++;
+                        if (v.includes('control')) c++;
+                        if (v.includes('categori')) c++;
+                        if (v.includes('progresiv')) c++;
+                        if (v.includes('periodic')) c++;
+                        if (v.includes('actualiz')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en pasos concretos y ordenados.',
+                    explanation: 'Un plan incluye clasificación por categorías, digitalización progresiva y control periódico de actualización.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Principios de gestión documental',
+                    title: 'Bases operativas',
+                    instruction: 'Seleccioná principios que deben guiar la gestión documental eficiente.',
+                    items: [
+                        { text: 'Improvisación constante', correct: false },
+                        { text: 'Orden sistemático', correct: true },
+                        { text: 'Transparencia', correct: true },
+                        { text: 'Control periódico', correct: true }
+                    ],
+                    tutor: 'Identificá principios vinculados a eficiencia administrativa.',
+                    explanation: 'La gestión eficiente se basa en transparencia, orden sistemático y control periódico de la información.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
